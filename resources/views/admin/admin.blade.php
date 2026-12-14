@@ -9,7 +9,7 @@
         openAddModal: {{ $errors->any() && !old('_method') ? 'true' : 'false' }}, 
         openEditModal: false, 
         editData: { id: '', name: '', username: '', email: '', no_telepon: '', aktif: true, isSelf: false } 
-    }" class="space-y-6 mt-10">
+    }" class="space-y-6">
 
     {{-- Baris Ringkasan & Tombol Tambah --}}
     <div class="flex flex-wrap items-center justify-between sm:justify-end gap-3">

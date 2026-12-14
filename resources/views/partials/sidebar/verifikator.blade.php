@@ -35,17 +35,25 @@
                 </a>
 
                 <!-- Verifikasi Prestasi -->
-                <a href="{{ Route::has('verifikator.prestasi.index') ? route('verifikator.prestasi.index') : '#' }}" title="Verifikasi Prestasi" :class="collapsed ? 'lg:justify-center lg:px-0' : 'justify-between px-4'" class="flex items-center py-2.5 rounded-xl font-medium text-sm transition {{ request()->routeIs('verifikator.prestasi.*') ? $activeClass : $inactiveClass }}">
+                <a href="{{ route('verifikator.verifikasi.index', ['jenis' => 'prestasi']) }}" title="Verifikasi Prestasi"
+                :class="collapsed ? 'lg:justify-center lg:px-0' : 'px-4 justify-between'"
+                class="flex items-center gap-3 py-2.5 rounded-xl font-medium text-sm transition {{ request()->routeIs('verifikator.verifikasi.*') && request('jenis') === 'prestasi' ? $activeClass : $inactiveClass }}">
                     <div class="flex items-center gap-3">
-                        <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" /></svg>
+                        <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
                         <span x-show="!collapsed" class="whitespace-nowrap">Verifikasi Prestasi</span>
                     </div>
                 </a>
 
                 <!-- Verifikasi Karya -->
-                <a href="{{ Route::has('verifikator.karya.index') ? route('verifikator.karya.index') : '#' }}" title="Verifikasi Karya" :class="collapsed ? 'lg:justify-center lg:px-0' : 'justify-between px-4'" class="flex items-center py-2.5 rounded-xl font-medium text-sm transition {{ request()->routeIs('verifikator.karya.*') ? $activeClass : $inactiveClass }}">
+                <a href="{{ route('verifikator.verifikasi.index', ['jenis' => 'karya']) }}" title="Verifikasi Karya"
+                :class="collapsed ? 'lg:justify-center lg:px-0' : 'px-4 justify-between'"
+                class="flex items-center gap-3 py-2.5 rounded-xl font-medium text-sm transition {{ request()->routeIs('verifikator.verifikasi.*') && request('jenis') === 'karya' ? $activeClass : $inactiveClass }}">
                     <div class="flex items-center gap-3">
-                        <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" /></svg>
+                        <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M17.25 6.75L22.5 12l-5.25 5.25m-10.5 0L1.5 12l5.25-5.25m7.5-3l-4.5 16.5"/>
+                        </svg>
                         <span x-show="!collapsed" class="whitespace-nowrap">Verifikasi Karya</span>
                     </div>
                 </a>

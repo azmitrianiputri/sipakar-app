@@ -32,4 +32,12 @@ class Karya extends Model
     public function verifikasi() {
         return $this->morphMany(Verifikasi::class, 'diverifikasi');
     }
+
+    public function riwayatVerifikasi() {
+        return $this->morphMany(Verifikasi::class, 'diverifikasi');
+    }
+
+    public function verifikasiTerbaru() {
+        return $this->morphOne(Verifikasi::class, 'diverifikasi')->latestOfMany();
+    }
 }

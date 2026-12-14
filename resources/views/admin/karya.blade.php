@@ -5,19 +5,9 @@
 @section('page_title', 'Data Karya')
 
 @section('content')
-<div x-data="{ 
-        openAddModal: {{ $errors->any() && !old('_method') ? 'true' : 'false' }}, 
-        openEditModal: false,
-        openDetailModal: false,
-        detailData: {},
-        editData: { 
-            id: '', user_id: '', kategori_karya_id: '', judul_karya: '', 
-            sumber_karya: '', tahun_pembuatan: '', tautan_proyek: '', 
-            deskripsi: '', status: 'menunggu', file_url: '', thumb_url: '' 
-        } 
-    }" class="space-y-6 mt-10">
+<div x-data="{ openDetailModal: false, detailData: {} }" class="space-y-6">
 
-    {{-- Baris Ringkasan Statistik & Tombol Tambah --}}
+    {{-- Baris Ringkasan Statistik --}}
     <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-3 sm:gap-4 bg-white/80 backdrop-blur-md px-4 py-2.5 rounded-2xl border border-white/80 shadow-xs text-xs">
             <div>
@@ -40,14 +30,6 @@
                 <span class="font-bold text-rose-500 ml-1">{{ $karyaDitolak }}</span>
             </div>
         </div>
-
-        <button @click="openAddModal = true" 
-            class="inline-flex items-center gap-2 px-5 py-2.5 bg-[#5B65DC] hover:bg-[#4B55C8] text-white text-sm font-semibold rounded-xl shadow-md shadow-[#5B65DC]/25 transition cursor-pointer">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
-            </svg>
-            <span>Tambah Karya</span>
-        </button>
     </div>
 
     {{-- Alert Sukses --}}
@@ -108,7 +90,7 @@
                     <option value="ditolak" {{ request('status') == 'ditolak' ? 'selected' : '' }}>Ditolak</option>
                 </select>
 
-                @if(request()->hasAny(['search', 'kategori', 'tahun', 'status']) && (request('search') || request('kategori') || request('tahun') || request('status')))
+                @if(request('search') || request('kategori') || request('tahun') || request('status'))
                     <a href="{{ route('admin.karya.index') }}" class="px-2.5 py-2 text-xs font-medium text-slate-500 hover:text-slate-800">
                         Reset
                     </a>
@@ -132,7 +114,7 @@
                 <tbody class="divide-y divide-slate-100/80 text-sm">
                     @forelse($karyas as $item)
                         <tr class="hover:bg-indigo-50/30 transition">
-                            {{-- Thumbnail & Judul Karya --}}
+                            {{-- Judul & Thumbnail --}}
                             <td class="py-4 px-6 max-w-xs">
                                 <div class="flex items-center gap-3">
                                     @if($item->thumbnail)
@@ -161,7 +143,7 @@
                                 <div class="text-xs text-slate-400 font-mono">{{ $item->mahasiswa->nim ?? '-' }}</div>
                             </td>
 
-                            {{-- Kategori & Sumber Karya --}}
+                            {{-- Kategori & Sumber --}}
                             <td class="py-4 px-4">
                                 <span class="px-2.5 py-0.5 text-xs font-semibold rounded-md bg-indigo-50 text-[#5B65DC]">
                                     {{ $item->kategori->nama ?? '-' }}
@@ -169,7 +151,7 @@
                                 <div class="text-[11px] text-slate-500 mt-1">{{ $item->sumber_karya ?: '-' }}</div>
                             </td>
 
-                            {{-- Tautan / File --}}
+                            {{-- Tautan / Berkas --}}
                             <td class="py-4 px-4">
                                 <div class="flex items-center gap-2 text-xs">
                                     @if($item->tautan_proyek)
@@ -211,7 +193,6 @@
                             {{-- Aksi --}}
                             <td class="py-4 px-6 text-right">
                                 <div class="inline-flex items-center gap-1.5">
-                                    {{-- Detail --}}
                                     <button type="button"
                                         @click="detailData = {
                                             mahasiswa: '{{ addslashes($item->mahasiswa->name ?? '-') }}',
@@ -226,30 +207,10 @@
                                             file_url: '{{ $item->file_karya ? asset('storage/' . $item->file_karya) : '' }}',
                                             thumb_url: '{{ $item->thumbnail ? asset('storage/' . $item->thumbnail) : '' }}'
                                         }; openDetailModal = true"
-                                        class="text-xs font-semibold text-slate-600 hover:text-slate-900 px-2 py-1.5 rounded-lg hover:bg-slate-100 transition cursor-pointer">
+                                        class="text-xs font-semibold text-[#5B65DC] hover:text-[#3E47B8] px-2.5 py-1.5 rounded-lg hover:bg-indigo-50 transition cursor-pointer">
                                         Detail
                                     </button>
 
-                                    {{-- Edit --}}
-                                    <button type="button"
-                                        @click="editData = {
-                                            id: '{{ $item->id }}',
-                                            user_id: '{{ $item->user_id }}',
-                                            kategori_karya_id: '{{ $item->kategori_karya_id }}',
-                                            judul_karya: '{{ addslashes($item->judul_karya) }}',
-                                            sumber_karya: '{{ addslashes($item->sumber_karya ?? '') }}',
-                                            tahun_pembuatan: '{{ $item->tahun_pembuatan }}',
-                                            tautan_proyek: '{{ $item->tautan_proyek ?? '' }}',
-                                            deskripsi: `{{ addslashes($item->deskripsi ?? '') }}`,
-                                            status: '{{ $item->status }}',
-                                            file_url: '{{ $item->file_karya ? asset('storage/' . $item->file_karya) : '' }}',
-                                            thumb_url: '{{ $item->thumbnail ? asset('storage/' . $item->thumbnail) : '' }}'
-                                        }; openEditModal = true"
-                                        class="text-xs font-semibold text-[#5B65DC] hover:text-[#3E47B8] px-2 py-1.5 rounded-lg hover:bg-indigo-50 transition cursor-pointer">
-                                        Edit
-                                    </button>
-
-                                    {{-- Hapus --}}
                                     <form action="{{ route('admin.karya.destroy', $item->id) }}" method="POST" class="inline"
                                         onsubmit="return confirm('Hapus data karya {{ addslashes($item->judul_karya) }}?')">
                                         @csrf
@@ -279,9 +240,7 @@
         @endif
     </div>
 
-    {{-- ========================================================= --}}
-    {{-- MODAL DETAIL KARYA                                        --}}
-    {{-- ========================================================= --}}
+    {{-- MODAL DETAIL KARYA --}}
     <template x-teleport="body">
         <div x-show="openDetailModal" x-cloak x-transition.opacity
             class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
@@ -301,9 +260,19 @@
                         </div>
                     </template>
 
-                    <div>
-                        <p class="text-xs text-slate-400">Judul Karya</p>
-                        <p class="font-bold text-slate-800 text-base" x-text="detailData.judul_karya"></p>
+                    <div class="flex items-start justify-between gap-3">
+                        <div>
+                            <p class="text-xs text-slate-400">Judul Karya</p>
+                            <p class="font-bold text-slate-800 text-base" x-text="detailData.judul_karya"></p>
+                        </div>
+                        <span class="px-2.5 py-1 text-xs font-semibold rounded-full capitalize shrink-0"
+                            :class="{
+                                'bg-emerald-50 text-emerald-600': detailData.status === 'disetujui',
+                                'bg-rose-50 text-rose-600': detailData.status === 'ditolak',
+                                'bg-amber-50 text-amber-600': detailData.status === 'menunggu'
+                            }"
+                            x-text="detailData.status">
+                        </span>
                     </div>
 
                     <div class="grid grid-cols-2 gap-4 bg-slate-50 p-3.5 rounded-2xl">
@@ -350,248 +319,6 @@
                         </button>
                     </div>
                 </div>
-            </div>
-        </div>
-    </template>
-
-    {{-- ========================================================= --}}
-    {{-- MODAL FORM TAMBAH KARYA                                   --}}
-    {{-- ========================================================= --}}
-    <template x-teleport="body">
-        <div x-show="openAddModal" x-cloak x-transition.opacity
-            class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
-            <div @click.away="openAddModal = false" class="bg-white rounded-3xl shadow-2xl border border-slate-100 w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
-                <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/60 shrink-0">
-                    <div>
-                        <h3 class="text-base font-bold text-slate-800">Tambah Data Karya</h3>
-                        <p class="text-xs text-slate-400">Input karya aplikasi, publikasi, desain, atau inovasi mahasiswa</p>
-                    </div>
-                    <button @click="openAddModal = false" class="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:bg-slate-200/60 hover:text-slate-600 transition cursor-pointer">&times;</button>
-                </div>
-
-                <form action="{{ route('admin.karya.store') }}" method="POST" enctype="multipart/form-data" class="p-6 space-y-4 overflow-y-auto">
-                    @csrf
-                    @if($errors->any())
-                        <div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-600">
-                            <ul class="list-disc list-inside space-y-0.5">
-                                @foreach($errors->all() as $err)
-                                    <li>{{ $err }}</li>
-                                @endforeach
-                            </ul>
-                        </div>
-                    @endif
-
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Mahasiswa <span class="text-rose-500">*</span></label>
-                            <select name="user_id" required class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#5B65DC]/30">
-                                <option value="">-- Pilih Mahasiswa --</option>
-                                @foreach($mahasiswas as $mhs)
-                                    <option value="{{ $mhs->id }}" {{ old('user_id') == $mhs->id ? 'selected' : '' }}>
-                                        {{ $mhs->nim }} - {{ $mhs->name }}
-                                    </option>
-                                @endforeach
-                            </select>
-                        </div>
-
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Kategori Karya <span class="text-rose-500">*</span></label>
-                            <select name="kategori_karya_id" required class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#5B65DC]/30">
-                                <option value="">-- Pilih Kategori --</option>
-                                @foreach($kategoris as $kat)
-                                    <option value="{{ $kat->id }}" {{ old('kategori_karya_id') == $kat->id ? 'selected' : '' }}>
-                                        {{ $kat->nama }}
-                                    </option>
-                                @endforeach
-                            </select>
-                        </div>
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1.5">Judul Karya <span class="text-rose-500">*</span></label>
-                        <input type="text" name="judul_karya" value="{{ old('judul_karya') }}" required placeholder="Contoh: Aplikasi Mobile Deteksi Dini Penyakit Tanaman Padi"
-                            class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#5B65DC]/30">
-                    </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                        <div class="sm:col-span-2">
-                            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Sumber Karya</label>
-                            <input type="text" name="sumber_karya" value="{{ old('sumber_karya') }}" placeholder="Contoh: Tugas Akhir, PKM, Lomba GEMASTIK, Proyek Mandiri"
-                                class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#5B65DC]/30">
-                        </div>
-
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Tahun Pembuatan</label>
-                            <input type="number" name="tahun_pembuatan" value="{{ old('tahun_pembuatan', date('Y')) }}" min="2000" max="2099"
-                                class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#5B65DC]/30">
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Tautan Proyek / Demo / Repo (Opsional)</label>
-                            <input type="url" name="tautan_proyek" value="{{ old('tautan_proyek') }}" placeholder="https://github.com/... atau https://..."
-                                class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#5B65DC]/30">
-                        </div>
-
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Status Verifikasi <span class="text-rose-500">*</span></label>
-                            <select name="status" required class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#5B65DC]/30">
-                                <option value="disetujui" selected>Disetujui</option>
-                                <option value="menunggu">Menunggu</option>
-                                <option value="ditolak">Ditolak</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Thumbnail / Pratinjau Gambar (JPG/PNG/WEBP, Maks. 3MB)</label>
-                            <input type="file" name="thumbnail" accept=".jpg,.jpeg,.png,.webp"
-                                class="w-full px-3.5 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-[#5B65DC] hover:file:bg-indigo-100">
-                        </div>
-
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1.5">File Karya / Dokumentasi (PDF/ZIP/DOC/PPT, Maks. 10MB)</label>
-                            <input type="file" name="file_karya" accept=".pdf,.zip,.rar,.doc,.docx,.ppt,.pptx,.jpg,.jpeg,.png"
-                                class="w-full px-3.5 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-[#5B65DC] hover:file:bg-indigo-100">
-                        </div>
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1.5">Deskripsi Karya</label>
-                        <textarea name="deskripsi" rows="3" placeholder="Jelaskan fitur, teknologi, atau ringkasan karya..."
-                            class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#5B65DC]/30">{{ old('deskripsi') }}</textarea>
-                    </div>
-
-                    <div class="pt-4 border-t border-slate-100 flex justify-end gap-2.5">
-                        <button type="button" @click="openAddModal = false" class="px-4 py-2.5 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition cursor-pointer">
-                            Batal
-                        </button>
-                        <button type="submit" class="px-5 py-2.5 text-xs font-semibold text-white bg-[#5B65DC] hover:bg-[#4B55C8] rounded-xl shadow-sm transition cursor-pointer">
-                            Simpan Karya
-                        </button>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </template>
-
-    {{-- ========================================================= --}}
-    {{-- MODAL FORM EDIT KARYA                                     --}}
-    {{-- ========================================================= --}}
-    <template x-teleport="body">
-        <div x-show="openEditModal" x-cloak x-transition.opacity
-            class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
-            <div @click.away="openEditModal = false" class="bg-white rounded-3xl shadow-2xl border border-slate-100 w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
-                <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/60 shrink-0">
-                    <div>
-                        <h3 class="text-base font-bold text-slate-800">Edit Data Karya</h3>
-                        <p class="text-xs text-slate-400">Perbarui rincian karya atau status verifikasi</p>
-                    </div>
-                    <button @click="openEditModal = false" class="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:bg-slate-200/60 hover:text-slate-600 transition cursor-pointer">&times;</button>
-                </div>
-
-                <form :action="`/admin/karya/${editData.id}`" method="POST" enctype="multipart/form-data" class="p-6 space-y-4 overflow-y-auto">
-                    @csrf
-                    @method('PUT')
-
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Mahasiswa <span class="text-rose-500">*</span></label>
-                            <select name="user_id" x-model="editData.user_id" required class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#5B65DC]/30">
-                                @foreach($mahasiswas as $mhs)
-                                    <option value="{{ $mhs->id }}">{{ $mhs->nim }} - {{ $mhs->name }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Kategori Karya <span class="text-rose-500">*</span></label>
-                            <select name="kategori_karya_id" x-model="editData.kategori_karya_id" required class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#5B65DC]/30">
-                                @foreach($kategoris as $kat)
-                                    <option value="{{ $kat->id }}">{{ $kat->nama }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1.5">Judul Karya <span class="text-rose-500">*</span></label>
-                        <input type="text" name="judul_karya" x-model="editData.judul_karya" required
-                            class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#5B65DC]/30">
-                    </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                        <div class="sm:col-span-2">
-                            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Sumber Karya</label>
-                            <input type="text" name="sumber_karya" x-model="editData.sumber_karya"
-                                class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#5B65DC]/30">
-                        </div>
-
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Tahun Pembuatan</label>
-                            <input type="number" name="tahun_pembuatan" x-model="editData.tahun_pembuatan" min="2000" max="2099"
-                                class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#5B65DC]/30">
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Tautan Proyek / Demo / Repo</label>
-                            <input type="url" name="tautan_proyek" x-model="editData.tautan_proyek"
-                                class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#5B65DC]/30">
-                        </div>
-
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Status Verifikasi <span class="text-rose-500">*</span></label>
-                            <select name="status" x-model="editData.status" required class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#5B65DC]/30">
-                                <option value="disetujui">Disetujui</option>
-                                <option value="menunggu">Menunggu</option>
-                                <option value="ditolak">Ditolak</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                            <div class="flex items-center justify-between mb-1.5">
-                                <label class="block text-xs font-semibold text-slate-600">Ganti Thumbnail (Opsional)</label>
-                                <template x-if="editData.thumb_url">
-                                    <a :href="editData.thumb_url" target="_blank" class="text-[11px] font-semibold text-[#5B65DC] hover:underline">Lihat Gambar</a>
-                                </template>
-                            </div>
-                            <input type="file" name="thumbnail" accept=".jpg,.jpeg,.png,.webp"
-                                class="w-full px-3.5 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-[#5B65DC] hover:file:bg-indigo-100">
-                        </div>
-
-                        <div>
-                            <div class="flex items-center justify-between mb-1.5">
-                                <label class="block text-xs font-semibold text-slate-600">Ganti File Karya (Opsional)</label>
-                                <template x-if="editData.file_url">
-                                    <a :href="editData.file_url" target="_blank" class="text-[11px] font-semibold text-[#5B65DC] hover:underline">Lihat File</a>
-                                </template>
-                            </div>
-                            <input type="file" name="file_karya" accept=".pdf,.zip,.rar,.doc,.docx,.ppt,.pptx,.jpg,.jpeg,.png"
-                                class="w-full px-3.5 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-[#5B65DC] hover:file:bg-indigo-100">
-                        </div>
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1.5">Deskripsi Karya</label>
-                        <textarea name="deskripsi" x-model="editData.deskripsi" rows="3"
-                            class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#5B65DC]/30"></textarea>
-                    </div>
-
-                    <div class="pt-4 border-t border-slate-100 flex justify-end gap-2.5">
-                        <button type="button" @click="openEditModal = false" class="px-4 py-2.5 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition cursor-pointer">
-                            Batal
-                        </button>
-                        <button type="submit" class="px-5 py-2.5 text-xs font-semibold text-white bg-[#5B65DC] hover:bg-[#4B55C8] rounded-xl shadow-sm transition cursor-pointer">
-                            Simpan Perubahan
-                        </button>
-                    </div>
-                </form>
             </div>
         </div>
     </template>

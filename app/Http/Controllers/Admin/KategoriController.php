@@ -6,76 +6,108 @@ use App\Http\Controllers\Controller;
 use App\Models\KategoriKarya;
 use App\Models\KategoriPrestasi;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class KategoriController extends Controller
 {
-    private function getModel(string $jenis)
+    public function index(Request $request)
     {
-        return $jenis === 'prestasi' ? KategoriPrestasi::class : KategoriKarya::class;
-    }
+        $tab = $request->input('tab', 'prestasi');
 
-    public function index()
-    {
         $kategoriPrestasi = KategoriPrestasi::withCount('prestasi')->latest()->get();
         $kategoriKarya    = KategoriKarya::withCount('karya')->latest()->get();
 
-        return view('admin.kategori', compact('kategoriPrestasi', 'kategoriKarya'));
+        return view('admin.kategori.index', compact(
+            'tab',
+            'kategoriPrestasi',
+            'kategoriKarya'
+        ));
     }
 
-    public function create()
+    public function store(Request $request)
     {
-        //
-    }
+        $jenis = $request->input('jenis'); // 'prestasi' atau 'karya'
+        $table = $jenis === 'karya' ? 'kategori_karya' : 'kategori_prestasi';
 
-    public function store(Request $request, string $jenis)
-    {
-        $request->validate([
-            'nama'      => 'required|string|max:100',
-            'deskripsi' => 'nullable|string',
+        $validated = $request->validate([
+            'jenis'     => 'required|in:prestasi,karya',
+            'nama'      => ['required', 'string', 'max:255', Rule::unique($table, 'nama')],
+            'deskripsi' => 'nullable|string|max:1000',
+        ], [
+            'nama.required' => 'Nama kategori wajib diisi.',
+            'nama.unique'   => 'Nama kategori sudah terdaftar.',
         ]);
 
-        $model = $this->getModel($jenis);
-        $model::create($request->only('nama', 'deskripsi'));
-
-        return back()->with('success', 'Kategori ' . $jenis . ' berhasil ditambahkan.');
-    }
-
-    public function show(string $id)
-    {
-        //
-    }
-
-    public function edit(string $id)
-    {
-        //
-    }
-
-    public function update(Request $request, string $jenis, string $id)
-    {
-        $request->validate([
-            'nama'      => 'required|string|max:100',
-            'deskripsi' => 'nullable|string',
-        ]);
-
-        $model = $this->getModel($jenis);
-        $model::findOrFail($id)->update($request->only('nama', 'deskripsi'));
-
-        return back()->with('success', 'Kategori ' . $jenis . ' berhasil diperbarui.');
-    }
-
-    public function destroy(string $jenis, string $id)
-    {
-        $model = $this->getModel($jenis);
-        $item  = $model::findOrFail($id);
-
-        // Cegah hapus jika kategori masih dipakai data prestasi/karya
-        $dipakai = $jenis === 'prestasi' ? $item->prestasi()->exists() : $item->karya()->exists();
-        if ($dipakai) {
-            return back()->with('error', 'Kategori tidak bisa dihapus karena masih digunakan oleh data ' . $jenis . '.');
+        if ($jenis === 'karya') {
+            KategoriKarya::create([
+                'nama'      => $validated['nama'],
+                'deskripsi' => $validated['deskripsi'] ?? null,
+            ]);
+        } else {
+            KategoriPrestasi::create([
+                'nama'      => $validated['nama'],
+                'deskripsi' => $validated['deskripsi'] ?? null,
+            ]);
         }
 
-        $item->delete();
+        $label = $jenis === 'karya' ? 'Kategori Karya' : 'Kategori Prestasi';
 
-        return back()->with('success', 'Kategori ' . $jenis . ' berhasil dihapus.');
+        return redirect()->route('admin.kategori.index', ['tab' => $jenis])
+            ->with('success', "{$label} berhasil ditambahkan.");
+    }
+
+    public function update(Request $request, string $jenis, int $id)
+    {
+        abort_unless(in_array($jenis, ['prestasi', 'karya']), 404);
+
+        $table = $jenis === 'karya' ? 'kategori_karya' : 'kategori_prestasi';
+
+        $validated = $request->validate([
+            'nama'      => ['required', 'string', 'max:255', Rule::unique($table, 'nama')->ignore($id)],
+            'deskripsi' => 'nullable|string|max:1000',
+        ], [
+            'nama.required' => 'Nama kategori wajib diisi.',
+            'nama.unique'   => 'Nama kategori sudah digunakan.',
+        ]);
+
+        $kategori = $jenis === 'karya'
+            ? KategoriKarya::findOrFail($id)
+            : KategoriPrestasi::findOrFail($id);
+
+        $kategori->update([
+            'nama'      => $validated['nama'],
+            'deskripsi' => $validated['deskripsi'] ?? null,
+        ]);
+
+        $label = $jenis === 'karya' ? 'Kategori Karya' : 'Kategori Prestasi';
+
+        return redirect()->route('admin.kategori.index', ['tab' => $jenis])
+            ->with('success', "{$label} berhasil diperbarui.");
+    }
+
+    public function destroy(string $jenis, int $id)
+    {
+        abort_unless(in_array($jenis, ['prestasi', 'karya']), 404);
+
+        if ($jenis === 'karya') {
+            $kategori = KategoriKarya::withCount('karya')->findOrFail($id);
+            if ($kategori->karya_count > 0) {
+                return redirect()->route('admin.kategori.index', ['tab' => 'karya'])
+                    ->with('error', "Kategori tidak dapat dihapus karena masih digunakan oleh {$kategori->karya_count} data karya.");
+            }
+            $kategori->delete();
+        } else {
+            $kategori = KategoriPrestasi::withCount('prestasi')->findOrFail($id);
+            if ($kategori->prestasi_count > 0) {
+                return redirect()->route('admin.kategori.index', ['tab' => 'prestasi'])
+                    ->with('error', "Kategori tidak dapat dihapus karena masih digunakan oleh {$kategori->prestasi_count} data prestasi.");
+            }
+            $kategori->delete();
+        }
+
+        $label = $jenis === 'karya' ? 'Kategori Karya' : 'Kategori Prestasi';
+
+        return redirect()->route('admin.kategori.index', ['tab' => $jenis])
+            ->with('success', "{$label} berhasil dihapus.");
     }
 }

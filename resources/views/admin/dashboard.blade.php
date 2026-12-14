@@ -5,22 +5,21 @@
 
 @section('content')
     <!-- Grid Dashboard 2 Kolom -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 flex-1 min-h-0 mt-10">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 flex-1 min-h-0">
 
-        <!-- Kolom Kiri (7 Kolom): Sorotan Pengumuman/Agenda + Antrean Verifikasi Terbaru -->
+        <!-- Kolom Kiri (7 Kolom): Pengajuan Terbaru -->
         <div class="lg:col-span-7 flex flex-col gap-5 min-h-0">
 
-            <!-- Card Bawah: Antrean Verifikasi Terbaru -->
             <div class="bg-white/90 backdrop-blur-sm rounded-2xl p-5 shadow-[0_10px_30px_rgba(30,58,138,0.06)] border border-white flex-1 flex flex-col justify-between min-h-0">
                 <div>
                     <div class="flex items-center justify-between mb-3">
                         <div class="flex items-center gap-2">
                             <h2 class="text-sm font-bold text-slate-800">Pengajuan Terbaru</h2>
                             <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 text-[10px] font-bold">
-                                {{ $totalPending ?? 5 }} Pending
+                                {{ $totalPending }} Pending
                             </span>
                         </div>
-                        <a href="{{ Route::has('admin.verifikasi.index') ? route('admin.verifikasi.index') : '#' }}" class="text-xs font-medium text-[#5B6EE1] hover:underline">Lihat semua</a>
+                        <a href="{{ Route::has('admin.pengajuan.index') ? route('admin.pengajuan.index') : '#' }}" class="text-xs font-medium text-[#5B6EE1] hover:underline">Lihat semua</a>
                     </div>
                     <div class="overflow-x-auto">
                         <table class="w-full text-left border-collapse">
@@ -34,14 +33,14 @@
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-slate-100 text-xs">
-                                @forelse($pengajuanTerbaru ?? [] as $item)
+                                @forelse($pengajuanTerbaru as $item)
                                     <tr class="hover:bg-indigo-50/40 transition">
-                                        <td class="py-2.5">
-                                            <p class="font-semibold text-slate-800">{{ $item->mahasiswa->name }}</p>
-                                            <p class="text-[10px] text-slate-400">{{ $item->mahasiswa->nim }}</p>
+                                        <td class="py-2.5 pr-2">
+                                            <p class="font-semibold text-slate-800">{{ $item->mahasiswa->name ?? '-' }}</p>
+                                            <p class="text-[10px] text-slate-400 font-mono">{{ $item->mahasiswa->nim ?? '-' }}</p>
                                         </td>
-                                        <td class="py-2.5">
-                                            <p class="font-medium text-slate-700 line-clamp-1">{{ $item->judul }}</p>
+                                        <td class="py-2.5 pr-2 max-w-[220px]">
+                                            <p class="font-medium text-slate-700 line-clamp-1" title="{{ $item->judul }}">{{ $item->judul }}</p>
                                             <p class="text-[10px] text-slate-400">{{ $item->kategori->nama ?? '-' }}</p>
                                         </td>
                                         <td class="py-2.5 text-center">
@@ -55,62 +54,14 @@
                                             </span>
                                         </td>
                                         <td class="py-2.5 text-right">
-                                            <a href="{{ Route::has('admin.verifikasi.show') ? route('admin.verifikasi.show', $item->id) : '#' }}" class="text-xs font-semibold text-[#5B6EE1] hover:underline">Periksa</a>
+                                            <a href="{{ Route::has('admin.pengajuan.index') ? route('admin.pengajuan.index') : '#' }}" class="text-xs font-semibold text-[#5B6EE1] hover:underline">Detail</a>
                                         </td>
                                     </tr>
                                 @empty
-                                    <!-- Contoh Data Dummy (Hapus jika data dinamis sudah dihubungkan) -->
-                                    <tr class="hover:bg-indigo-50/40 transition">
-                                        <td class="py-2.5">
-                                            <p class="font-semibold text-slate-800">Rizky Pratama</p>
-                                            <p class="text-[10px] text-slate-400">22041110012</p>
+                                    <tr>
+                                        <td colspan="5" class="py-12 text-center text-slate-400 text-xs">
+                                            Tidak ada pengajuan baru yang sedang menunggu verifikasi.
                                         </td>
-                                        <td class="py-2.5">
-                                            <p class="font-medium text-slate-700">Juara 1 Gemastik Divisi Keamanan Siber</p>
-                                            <p class="text-[10px] text-slate-400">Kompetisi Nasional</p>
-                                        </td>
-                                        <td class="py-2.5 text-center"><span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-indigo-50 text-[#5B6EE1]">Prestasi</span></td>
-                                        <td class="py-2.5 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 text-amber-600">Pending</span></td>
-                                        <td class="py-2.5 text-right"><a href="#" class="text-xs font-semibold text-[#5B6EE1] hover:underline">Periksa</a></td>
-                                    </tr>
-                                    <tr class="hover:bg-indigo-50/40 transition">
-                                        <td class="py-2.5">
-                                            <p class="font-semibold text-slate-800">Nabila Putri</p>
-                                            <p class="text-[10px] text-slate-400">23041110045</p>
-                                        </td>
-                                        <td class="py-2.5">
-                                            <p class="font-medium text-slate-700">Aplikasi Deteksi Dini Penyakit Padi Berbasis AI</p>
-                                            <p class="text-[10px] text-slate-400">Perangkat Lunak & HKI</p>
-                                        </td>
-                                        <td class="py-2.5 text-center"><span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-sky-50 text-sky-600">Karya</span></td>
-                                        <td class="py-2.5 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 text-amber-600">Pending</span></td>
-                                        <td class="py-2.5 text-right"><a href="#" class="text-xs font-semibold text-[#5B6EE1] hover:underline">Periksa</a></td>
-                                    </tr>
-                                    <tr class="hover:bg-indigo-50/40 transition">
-                                        <td class="py-2.5">
-                                            <p class="font-semibold text-slate-800">Dimas Saputra</p>
-                                            <p class="text-[10px] text-slate-400">21041110089</p>
-                                        </td>
-                                        <td class="py-2.5">
-                                            <p class="font-medium text-slate-700">Finalis PKM-KC Tingkat Nasional</p>
-                                            <p class="text-[10px] text-slate-400">Karsa Cipta</p>
-                                        </td>
-                                        <td class="py-2.5 text-center"><span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-indigo-50 text-[#5B6EE1]">Prestasi</span></td>
-                                        <td class="py-2.5 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 text-amber-600">Pending</span></td>
-                                        <td class="py-2.5 text-right"><a href="#" class="text-xs font-semibold text-[#5B6EE1] hover:underline">Periksa</a></td>
-                                    </tr>
-                                    <tr class="hover:bg-indigo-50/40 transition">
-                                        <td class="py-2.5">
-                                            <p class="font-semibold text-slate-800">Aulia Rahma</p>
-                                            <p class="text-[10px] text-slate-400">22041110031</p>
-                                        </td>
-                                        <td class="py-2.5">
-                                            <p class="font-medium text-slate-700">Publikasi Jurnal Sinta 2 - Analisis Sentimen</p>
-                                            <p class="text-[10px] text-slate-400">Publikasi Ilmiah</p>
-                                        </td>
-                                        <td class="py-2.5 text-center"><span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-sky-50 text-sky-600">Karya</span></td>
-                                        <td class="py-2.5 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 text-amber-600">Pending</span></td>
-                                        <td class="py-2.5 text-right"><a href="#" class="text-xs font-semibold text-[#5B6EE1] hover:underline">Periksa</a></td>
                                     </tr>
                                 @endforelse
                             </tbody>
@@ -120,37 +71,37 @@
             </div>
         </div>
 
-        <!-- Kolom Kanan (5 Kolom): Statistik Verifikasi + 4 Metric Cards + Banner Laporan -->
+        <!-- Kolom Kanan (5 Kolom): Statistik Pengajuan + 4 Metric Cards + Banner Laporan -->
         <div class="lg:col-span-5 flex flex-col gap-5 min-h-0">
 
             <!-- Card Atas: Rasio Status Pengajuan -->
             <div class="bg-white/90 backdrop-blur-sm rounded-2xl p-5 shadow-[0_10px_30px_rgba(30,58,138,0.06)] border border-white">
                 <div class="flex items-center justify-between mb-4">
                     <h2 class="text-sm font-bold text-slate-800">Statistik Pengajuan</h2>
-                    <a href="{{ Route::has('admin.pengajuan.index') ? route('admin.pengajuan.index') : '#' }}" class="text-xs font-medium text-[#5B6EE1] hover:underline">Detail pengajuan</a>
+                    <a href="{{ Route::has('admin.verifikasi.index') ? route('admin.verifikasi.index') : '#' }}" class="text-xs font-medium text-[#5B6EE1] hover:underline">Log verifikasi</a>
                 </div>
                 <!-- Progress Bar Proporsi Status -->
                 <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden flex mb-4">
-                    <div class="bg-[#5B6EE1] h-full" style="width: {{ $persenDisetujui ?? 72 }}%" title="Disetujui"></div>
-                    <div class="bg-amber-400 h-full" style="width: {{ $persenPending ?? 18 }}%" title="Pending"></div>
-                    <div class="bg-rose-400 h-full" style="width: {{ $persenDitolak ?? 10 }}%" title="Ditolak"></div>
+                    <div class="bg-[#5B6EE1] h-full transition-all duration-500" style="width: {{ $persenDisetujui }}%" title="Disetujui ({{ $persenDisetujui }}%)"></div>
+                    <div class="bg-amber-400 h-full transition-all duration-500" style="width: {{ $persenPending }}%" title="Pending ({{ $persenPending }}%)"></div>
+                    <div class="bg-rose-400 h-full transition-all duration-500" style="width: {{ $persenDitolak }}%" title="Ditolak ({{ $persenDitolak }}%)"></div>
                 </div>
                 <div class="grid grid-cols-4 divide-x divide-slate-100 text-center">
                     <div>
                         <p class="text-[10px] font-semibold text-slate-400 uppercase">Total</p>
-                        <p class="text-base font-bold text-slate-800 mt-0.5">{{ $totalPengajuan ?? 148 }}</p>
+                        <p class="text-base font-bold text-slate-800 mt-0.5">{{ $totalPengajuan }}</p>
                     </div>
                     <div>
                         <p class="text-[10px] font-semibold text-slate-400 uppercase">Disetujui</p>
-                        <p class="text-base font-bold text-[#5B6EE1] mt-0.5">{{ $totalDisetujui ?? 107 }}</p>
+                        <p class="text-base font-bold text-[#5B6EE1] mt-0.5">{{ $totalDisetujui }}</p>
                     </div>
                     <div>
                         <p class="text-[10px] font-semibold text-slate-400 uppercase">Pending</p>
-                        <p class="text-base font-bold text-amber-500 mt-0.5">{{ $totalPending ?? 26 }}</p>
+                        <p class="text-base font-bold text-amber-500 mt-0.5">{{ $totalPending }}</p>
                     </div>
                     <div>
                         <p class="text-[10px] font-semibold text-slate-400 uppercase">Ditolak</p>
-                        <p class="text-base font-bold text-rose-500 mt-0.5">{{ $totalDitolak ?? 15 }}</p>
+                        <p class="text-base font-bold text-rose-500 mt-0.5">{{ $totalDitolak }}</p>
                     </div>
                 </div>
             </div>
@@ -164,7 +115,7 @@
                     </div>
                     <div>
                         <p class="text-[10px] font-semibold text-slate-400 uppercase">Data Prestasi</p>
-                        <p class="text-xl font-bold text-slate-900">{{ $totalPrestasi ?? 64 }}</p>
+                        <p class="text-xl font-bold text-slate-900">{{ $totalPrestasi }}</p>
                     </div>
                 </a>
 
@@ -175,7 +126,7 @@
                     </div>
                     <div>
                         <p class="text-[10px] font-semibold text-slate-400 uppercase">Data Karya</p>
-                        <p class="text-xl font-bold text-slate-900">{{ $totalKarya ?? 43 }}</p>
+                        <p class="text-xl font-bold text-slate-900">{{ $totalKarya }}</p>
                     </div>
                 </a>
 
@@ -186,7 +137,7 @@
                     </div>
                     <div>
                         <p class="text-[10px] font-semibold text-slate-400 uppercase">Mahasiswa</p>
-                        <p class="text-xl font-bold text-slate-900">{{ $totalMahasiswa ?? 312 }}</p>
+                        <p class="text-xl font-bold text-slate-900">{{ $totalMahasiswa }}</p>
                     </div>
                 </a>
 
@@ -197,7 +148,7 @@
                     </div>
                     <div>
                         <p class="text-[10px] font-semibold text-slate-400 uppercase">Verifikator</p>
-                        <p class="text-xl font-bold text-slate-900">{{ $totalVerifikator ?? 8 }}</p>
+                        <p class="text-xl font-bold text-slate-900">{{ $totalVerifikator }}</p>
                     </div>
                 </a>
             </div>

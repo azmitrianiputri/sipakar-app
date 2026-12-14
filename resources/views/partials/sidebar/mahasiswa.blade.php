@@ -45,6 +45,14 @@
                     <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" /></svg>
                     <span x-show="!collapsed" class="whitespace-nowrap">Karya Saya</span>
                 </a>
+
+                <!-- Repository Saya -->
+                <a href="{{ route('mahasiswa.repository.index') }}" title="Repository" :class="collapsed ? 'lg:justify-center lg:px-0' : 'px-4'" class="flex items-center gap-3 py-2.5 rounded-xl font-medium text-sm transition {{ request()->routeIs('mahasiswa.repository.*') ? $activeClass : $inactiveClass }}">
+                    <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z" />
+                    </svg>
+                    <span x-show="!collapsed" class="whitespace-nowrap">Repository</span>
+                </a>
             </nav>
 
             <!-- Divider -->
@@ -53,7 +61,7 @@
             <!-- Menu Akun -->
             <nav class="space-y-1.5">
                 <!-- Profil Saya -->
-                <a href="{{ Route::has('mahasiswa.profil') ? route('mahasiswa.profil') : '#' }}" title="Profil Saya" :class="collapsed ? 'lg:justify-center lg:px-0' : 'px-4'" class="flex items-center gap-3 py-2.5 rounded-xl font-medium text-sm transition {{ request()->routeIs('mahasiswa.profil*') ? $activeClass : $inactiveClass }}">
+                <a href="{{ route('mahasiswa.profil.index')}}" title="Profil Saya" :class="collapsed ? 'lg:justify-center lg:px-0' : 'px-4'" class="flex items-center gap-3 py-2.5 rounded-xl font-medium text-sm transition {{ request()->routeIs('mahasiswa.profil*') ? $activeClass : $inactiveClass }}">
                     <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>
                     <span x-show="!collapsed" class="whitespace-nowrap">Profil Saya</span>
                 </a>

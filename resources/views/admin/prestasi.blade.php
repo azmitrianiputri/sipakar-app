@@ -5,19 +5,9 @@
 @section('page_title', 'Data Prestasi')
 
 @section('content')
-<div x-data="{ 
-        openAddModal: {{ $errors->any() && !old('_method') ? 'true' : 'false' }}, 
-        openEditModal: false,
-        openDetailModal: false,
-        detailData: {},
-        editData: { 
-            id: '', user_id: '', kategori_prestasi_id: '', nama_prestasi: '', 
-            penyelenggara: '', tingkat: '', peringkat: '', poin: 0, 
-            tanggal_kegiatan: '', tahun: '', deskripsi: '', status: 'menunggu', file_url: '' 
-        } 
-    }" class="space-y-6 mt-10">
+<div x-data="{ openDetailModal: false, detailData: {} }" class="space-y-6">
 
-    {{-- Baris Ringkasan Statistik & Tombol Tambah --}}
+    {{-- Baris Ringkasan Statistik --}}
     <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-3 sm:gap-4 bg-white/80 backdrop-blur-md px-4 py-2.5 rounded-2xl border border-white/80 shadow-xs text-xs">
             <div>
@@ -40,14 +30,6 @@
                 <span class="font-bold text-rose-500 ml-1">{{ $prestasiDitolak }}</span>
             </div>
         </div>
-
-        <button @click="openAddModal = true" 
-            class="inline-flex items-center gap-2 px-5 py-2.5 bg-[#5B65DC] hover:bg-[#4B55C8] text-white text-sm font-semibold rounded-xl shadow-md shadow-[#5B65DC]/25 transition cursor-pointer">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
-            </svg>
-            <span>Tambah Prestasi</span>
-        </button>
     </div>
 
     {{-- Alert Sukses --}}
@@ -108,7 +90,7 @@
                     <option value="ditolak" {{ request('status') == 'ditolak' ? 'selected' : '' }}>Ditolak</option>
                 </select>
 
-                @if(request()->hasAny(['search', 'kategori', 'tingkat', 'status']) && (request('search') || request('kategori') || request('tingkat') || request('status')))
+                @if(request('search') || request('kategori') || request('tingkat') || request('status'))
                     <a href="{{ route('admin.prestasi.index') }}" class="px-2.5 py-2 text-xs font-medium text-slate-500 hover:text-slate-800">
                         Reset
                     </a>
@@ -126,19 +108,17 @@
                         <th class="py-3.5 px-4">Tingkat & Capaian</th>
                         <th class="py-3.5 px-4">Tahun / Poin</th>
                         <th class="py-3.5 px-4">Status</th>
-                        <th class="py-3.5 px-6 text-right">Aksi</th>
+                        <th class="py-3.5 px-10 text-center">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100/80 text-sm">
                     @forelse($prestasis as $item)
                         <tr class="hover:bg-indigo-50/30 transition">
-                            {{-- Mahasiswa --}}
                             <td class="py-4 px-6">
                                 <div class="font-semibold text-slate-800 leading-snug">{{ $item->mahasiswa->name ?? '-' }}</div>
                                 <div class="text-xs text-slate-400 font-mono">{{ $item->mahasiswa->nim ?? '-' }}</div>
                             </td>
 
-                            {{-- Judul Prestasi & Kategori --}}
                             <td class="py-4 px-4 max-w-xs">
                                 <div class="font-semibold text-slate-800 leading-snug line-clamp-1" title="{{ $item->nama_prestasi }}">
                                     {{ $item->nama_prestasi }}
@@ -148,21 +128,18 @@
                                 </div>
                             </td>
 
-                            {{-- Tingkat & Peringkat --}}
                             <td class="py-4 px-4">
                                 <span class="px-2.5 py-0.5 text-xs font-semibold rounded-md bg-indigo-50 text-[#5B65DC]">
                                     {{ $item->peringkat }}
                                 </span>
-                                <div class="text-[11px] text-slate-500 mt-1">{{ $item->tingkat }}</div>
+                                <div class="text-[11px] text-slate-500 mt-1 pl-3">{{ $item->tingkat }}</div>
                             </td>
 
-                            {{-- Tahun & Poin --}}
                             <td class="py-4 px-4">
                                 <div class="text-xs font-semibold text-slate-700">{{ $item->tahun ?? '-' }}</div>
                                 <div class="text-[11px] text-amber-600 font-medium">+{{ $item->poin }} Poin</div>
                             </td>
 
-                            {{-- Status --}}
                             <td class="py-4 px-4">
                                 @if($item->status === 'disetujui')
                                     <span class="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-full bg-emerald-50 text-emerald-600">
@@ -179,10 +156,8 @@
                                 @endif
                             </td>
 
-                            {{-- Aksi --}}
-                            <td class="py-4 px-6 text-right">
+                            <td class="py-4 px-6 text-center">
                                 <div class="inline-flex items-center gap-1.5">
-                                    {{-- Detail --}}
                                     <button type="button"
                                         @click="detailData = {
                                             mahasiswa: '{{ addslashes($item->mahasiswa->name ?? '-') }}',
@@ -199,32 +174,10 @@
                                             status: '{{ $item->status }}',
                                             file_url: '{{ $item->file_bukti ? asset('storage/' . $item->file_bukti) : '' }}'
                                         }; openDetailModal = true"
-                                        class="text-xs font-semibold text-slate-600 hover:text-slate-900 px-2 py-1.5 rounded-lg hover:bg-slate-100 transition cursor-pointer">
+                                        class="text-xs font-semibold text-[#5B65DC] hover:text-[#3E47B8] px-2.5 py-1.5 rounded-lg hover:bg-indigo-50 transition cursor-pointer">
                                         Detail
                                     </button>
 
-                                    {{-- Edit --}}
-                                    <button type="button"
-                                        @click="editData = {
-                                            id: '{{ $item->id }}',
-                                            user_id: '{{ $item->user_id }}',
-                                            kategori_prestasi_id: '{{ $item->kategori_prestasi_id }}',
-                                            nama_prestasi: '{{ addslashes($item->nama_prestasi) }}',
-                                            penyelenggara: '{{ addslashes($item->penyelenggara) }}',
-                                            tingkat: '{{ addslashes($item->tingkat) }}',
-                                            peringkat: '{{ addslashes($item->peringkat) }}',
-                                            poin: '{{ $item->poin }}',
-                                            tanggal_kegiatan: '{{ $item->tanggal_kegiatan?->format('Y-m-d') ?? '' }}',
-                                            tahun: '{{ $item->tahun }}',
-                                            deskripsi: `{{ addslashes($item->deskripsi ?? '') }}`,
-                                            status: '{{ $item->status }}',
-                                            file_url: '{{ $item->file_bukti ? asset('storage/' . $item->file_bukti) : '' }}'
-                                        }; openEditModal = true"
-                                        class="text-xs font-semibold text-[#5B65DC] hover:text-[#3E47B8] px-2 py-1.5 rounded-lg hover:bg-indigo-50 transition cursor-pointer">
-                                        Edit
-                                    </button>
-
-                                    {{-- Hapus --}}
                                     <form action="{{ route('admin.prestasi.destroy', $item->id) }}" method="POST" class="inline"
                                         onsubmit="return confirm('Hapus data prestasi {{ addslashes($item->nama_prestasi) }}?')">
                                         @csrf
@@ -254,9 +207,7 @@
         @endif
     </div>
 
-    {{-- ========================================================= --}}
-    {{-- MODAL DETAIL PRESTASI                                     --}}
-    {{-- ========================================================= --}}
+    {{-- MODAL DETAIL PRESTASI --}}
     <template x-teleport="body">
         <div x-show="openDetailModal" x-cloak x-transition.opacity
             class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
@@ -270,9 +221,19 @@
                 </div>
 
                 <div class="p-6 space-y-4 text-sm">
-                    <div>
-                        <p class="text-xs text-slate-400">Nama Prestasi</p>
-                        <p class="font-bold text-slate-800 text-base" x-text="detailData.nama_prestasi"></p>
+                    <div class="flex items-start justify-between gap-3">
+                        <div>
+                            <p class="text-xs text-slate-400">Nama Prestasi</p>
+                            <p class="font-bold text-slate-800 text-base" x-text="detailData.nama_prestasi"></p>
+                        </div>
+                        <span class="px-2.5 py-1 text-xs font-semibold rounded-full capitalize shrink-0"
+                            :class="{
+                                'bg-emerald-50 text-emerald-600': detailData.status === 'disetujui',
+                                'bg-rose-50 text-rose-600': detailData.status === 'ditolak',
+                                'bg-amber-50 text-amber-600': detailData.status === 'menunggu'
+                            }"
+                            x-text="detailData.status">
+                        </span>
                     </div>
 
                     <div class="grid grid-cols-2 gap-4 bg-slate-50 p-3.5 rounded-2xl">
@@ -320,275 +281,6 @@
                         </button>
                     </div>
                 </div>
-            </div>
-        </div>
-    </template>
-
-    {{-- ========================================================= --}}
-    {{-- MODAL FORM TAMBAH PRESTASI                                --}}
-    {{-- ========================================================= --}}
-    <template x-teleport="body">
-        <div x-show="openAddModal" x-cloak x-transition.opacity
-            class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
-            <div @click.away="openAddModal = false" class="bg-white rounded-3xl shadow-2xl border border-slate-100 w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
-                <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/60 shrink-0">
-                    <div>
-                        <h3 class="text-base font-bold text-slate-800">Tambah Data Prestasi</h3>
-                        <p class="text-xs text-slate-400">Input pencapaian kompetisi akademik maupun non-akademik</p>
-                    </div>
-                    <button @click="openAddModal = false" class="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:bg-slate-200/60 hover:text-slate-600 transition cursor-pointer">&times;</button>
-                </div>
-
-                <form action="{{ route('admin.prestasi.store') }}" method="POST" enctype="multipart/form-data" class="p-6 space-y-4 overflow-y-auto">
-                    @csrf
-                    @if($errors->any())
-                        <div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-600">
-                            <ul class="list-disc list-inside space-y-0.5">
-                                @foreach($errors->all() as $err)
-                                    <li>{{ $err }}</li>
-                                @endforeach
-                            </ul>
-                        </div>
-                    @endif
-
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Mahasiswa <span class="text-rose-500">*</span></label>
-                            <select name="user_id" required class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#5B65DC]/30">
-                                <option value="">-- Pilih Mahasiswa --</option>
-                                @foreach($mahasiswas as $mhs)
-                                    <option value="{{ $mhs->id }}" {{ old('user_id') == $mhs->id ? 'selected' : '' }}>
-                                        {{ $mhs->nim }} - {{ $mhs->name }}
-                                    </option>
-                                @endforeach
-                            </select>
-                        </div>
-
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Kategori Prestasi <span class="text-rose-500">*</span></label>
-                            <select name="kategori_prestasi_id" required class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#5B65DC]/30">
-                                <option value="">-- Pilih Kategori --</option>
-                                @foreach($kategoris as $kat)
-                                    <option value="{{ $kat->id }}" {{ old('kategori_prestasi_id') == $kat->id ? 'selected' : '' }}>
-                                        {{ $kat->nama }}
-                                    </option>
-                                @endforeach
-                            </select>
-                        </div>
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1.5">Nama Prestasi / Lomba <span class="text-rose-500">*</span></label>
-                        <input type="text" name="nama_prestasi" value="{{ old('nama_prestasi') }}" required placeholder="Contoh: Juara 1 GEMASTIK Divisi Keamanan Siber"
-                            class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#5B65DC]/30">
-                    </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Penyelenggara <span class="text-rose-500">*</span></label>
-                            <input type="text" name="penyelenggara" value="{{ old('penyelenggara') }}" required placeholder="Contoh: Puspresnas Kemendikbudristek"
-                                class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#5B65DC]/30">
-                        </div>
-
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Tingkat <span class="text-rose-500">*</span></label>
-                            <select name="tingkat" required class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#5B65DC]/30">
-                                <option value="Internasional">Internasional</option>
-                                <option value="Nasional" selected>Nasional</option>
-                                <option value="Regional / Provinsi">Regional / Provinsi</option>
-                                <option value="Universitas / Lokal">Universitas / Lokal</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Peringkat / Capaian <span class="text-rose-500">*</span></label>
-                            <input type="text" name="peringkat" value="{{ old('peringkat') }}" required placeholder="Contoh: Juara 1 / Finalis"
-                                class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#5B65DC]/30">
-                        </div>
-
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Poin</label>
-                            <input type="number" name="poin" value="{{ old('poin', 0) }}" min="0"
-                                class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#5B65DC]/30">
-                        </div>
-
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Tahun</label>
-                            <input type="number" name="tahun" value="{{ old('tahun', date('Y')) }}" min="2000" max="2099"
-                                class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#5B65DC]/30">
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Tanggal Kegiatan</label>
-                            <input type="date" name="tanggal_kegiatan" value="{{ old('tanggal_kegiatan') }}"
-                                class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#5B65DC]/30">
-                        </div>
-
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Status Verifikasi <span class="text-rose-500">*</span></label>
-                            <select name="status" required class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#5B65DC]/30">
-                                <option value="disetujui" selected>Disetujui</option>
-                                <option value="menunggu">Menunggu</option>
-                                <option value="ditolak">Ditolak</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1.5">File Bukti / Sertifikat (PDF/JPG/PNG, Maks. 5MB)</label>
-                        <input type="file" name="file_bukti" accept=".pdf,.jpg,.jpeg,.png"
-                            class="w-full px-3.5 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-[#5B65DC] hover:file:bg-indigo-100">
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1.5">Deskripsi Singkat</label>
-                        <textarea name="deskripsi" rows="2" placeholder="Keterangan tambahan prestasi (opsional)..."
-                            class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#5B65DC]/30">{{ old('deskripsi') }}</textarea>
-                    </div>
-
-                    <div class="pt-4 border-t border-slate-100 flex justify-end gap-2.5">
-                        <button type="button" @click="openAddModal = false" class="px-4 py-2.5 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition cursor-pointer">
-                            Batal
-                        </button>
-                        <button type="submit" class="px-5 py-2.5 text-xs font-semibold text-white bg-[#5B65DC] hover:bg-[#4B55C8] rounded-xl shadow-sm transition cursor-pointer">
-                            Simpan Prestasi
-                        </button>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </template>
-
-    {{-- ========================================================= --}}
-    {{-- MODAL FORM EDIT PRESTASI                                  --}}
-    {{-- ========================================================= --}}
-    <template x-teleport="body">
-        <div x-show="openEditModal" x-cloak x-transition.opacity
-            class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
-            <div @click.away="openEditModal = false" class="bg-white rounded-3xl shadow-2xl border border-slate-100 w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
-                <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/60 shrink-0">
-                    <div>
-                        <h3 class="text-base font-bold text-slate-800">Edit Data Prestasi</h3>
-                        <p class="text-xs text-slate-400">Perbarui rincian prestasi atau status verifikasi</p>
-                    </div>
-                    <button @click="openEditModal = false" class="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:bg-slate-200/60 hover:text-slate-600 transition cursor-pointer">&times;</button>
-                </div>
-
-                <form :action="`/admin/prestasi/${editData.id}`" method="POST" enctype="multipart/form-data" class="p-6 space-y-4 overflow-y-auto">
-                    @csrf
-                    @method('PUT')
-
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Mahasiswa <span class="text-rose-500">*</span></label>
-                            <select name="user_id" x-model="editData.user_id" required class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#5B65DC]/30">
-                                @foreach($mahasiswas as $mhs)
-                                    <option value="{{ $mhs->id }}">{{ $mhs->nim }} - {{ $mhs->name }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Kategori Prestasi <span class="text-rose-500">*</span></label>
-                            <select name="kategori_prestasi_id" x-model="editData.kategori_prestasi_id" required class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#5B65DC]/30">
-                                @foreach($kategoris as $kat)
-                                    <option value="{{ $kat->id }}">{{ $kat->nama }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1.5">Nama Prestasi / Lomba <span class="text-rose-500">*</span></label>
-                        <input type="text" name="nama_prestasi" x-model="editData.nama_prestasi" required
-                            class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#5B65DC]/30">
-                    </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Penyelenggara <span class="text-rose-500">*</span></label>
-                            <input type="text" name="penyelenggara" x-model="editData.penyelenggara" required
-                                class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#5B65DC]/30">
-                        </div>
-
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Tingkat <span class="text-rose-500">*</span></label>
-                            <select name="tingkat" x-model="editData.tingkat" required class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#5B65DC]/30">
-                                <option value="Internasional">Internasional</option>
-                                <option value="Nasional">Nasional</option>
-                                <option value="Regional / Provinsi">Regional / Provinsi</option>
-                                <option value="Universitas / Lokal">Universitas / Lokal</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Peringkat / Capaian <span class="text-rose-500">*</span></label>
-                            <input type="text" name="peringkat" x-model="editData.peringkat" required
-                                class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#5B65DC]/30">
-                        </div>
-
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Poin</label>
-                            <input type="number" name="poin" x-model="editData.poin" min="0"
-                                class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#5B65DC]/30">
-                        </div>
-
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Tahun</label>
-                            <input type="number" name="tahun" x-model="editData.tahun" min="2000" max="2099"
-                                class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#5B65DC]/30">
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Tanggal Kegiatan</label>
-                            <input type="date" name="tanggal_kegiatan" x-model="editData.tanggal_kegiatan"
-                                class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#5B65DC]/30">
-                        </div>
-
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Status Verifikasi <span class="text-rose-500">*</span></label>
-                            <select name="status" x-model="editData.status" required class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#5B65DC]/30">
-                                <option value="disetujui">Disetujui</option>
-                                <option value="menunggu">Menunggu</option>
-                                <option value="ditolak">Ditolak</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <div>
-                        <div class="flex items-center justify-between mb-1.5">
-                            <label class="block text-xs font-semibold text-slate-600">Ganti File Bukti (Opsional)</label>
-                            <template x-if="editData.file_url">
-                                <a :href="editData.file_url" target="_blank" class="text-[11px] font-semibold text-[#5B65DC] hover:underline">Lihat File Saat Ini</a>
-                            </template>
-                        </div>
-                        <input type="file" name="file_bukti" accept=".pdf,.jpg,.jpeg,.png"
-                            class="w-full px-3.5 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-[#5B65DC] hover:file:bg-indigo-100">
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1.5">Deskripsi Singkat</label>
-                        <textarea name="deskripsi" x-model="editData.deskripsi" rows="2"
-                            class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#5B65DC]/30"></textarea>
-                    </div>
-
-                    <div class="pt-4 border-t border-slate-100 flex justify-end gap-2.5">
-                        <button type="button" @click="openEditModal = false" class="px-4 py-2.5 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition cursor-pointer">
-                            Batal
-                        </button>
-                        <button type="submit" class="px-5 py-2.5 text-xs font-semibold text-white bg-[#5B65DC] hover:bg-[#4B55C8] rounded-xl shadow-sm transition cursor-pointer">
-                            Simpan Perubahan
-                        </button>
-                    </div>
-                </form>
             </div>
         </div>
     </template>

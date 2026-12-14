@@ -14,13 +14,13 @@
 
     <div class="flex items-center gap-2.5 sm:gap-3">
         <!-- Tombol Cepat Tambah Prestasi -->
-        <a href="{{ Route::has('mahasiswa.prestasi.create') ? route('mahasiswa.prestasi.create') : '#' }}" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#5B6EE1] hover:bg-[#4c5ed1] text-white text-xs font-semibold shadow-sm transition">
+        <a href="{{ route('mahasiswa.prestasi.index') }}" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#5B6EE1] hover:bg-[#4c5ed1] text-white text-xs font-semibold shadow-sm transition">
             <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg>
             <span>Prestasi</span>
         </a>
 
         <!-- Tombol Cepat Tambah Karya -->
-        <a href="{{ Route::has('mahasiswa.karya.create') ? route('mahasiswa.karya.create') : '#' }}" class="hidden md:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white hover:bg-indigo-50 text-[#5B6EE1] border border-indigo-100 text-xs font-semibold shadow-xs transition">
+        <a href="{{ route('mahasiswa.karya.index') }}" class="hidden md:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white hover:bg-indigo-50 text-[#5B6EE1] border border-indigo-100 text-xs font-semibold shadow-xs transition">
             <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg>
             <span>Karya</span>
         </a>

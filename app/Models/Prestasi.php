@@ -42,4 +42,16 @@ class Prestasi extends Model
     public function verifikasi() {
         return $this->morphMany(Verifikasi::class, 'diverifikasi');
     }
+
+    public function riwayatVerifikasi() {
+        return $this->morphMany(Verifikasi::class, 'diverifikasi');
+    }
+
+    public function verifikasiTerbaru() {
+        return $this->morphOne(Verifikasi::class, 'diverifikasi')->latestOfMany();
+    }
+
+    public function user() {
+        return $this->belongsTo(User::class, 'user_id');
+    }
 }

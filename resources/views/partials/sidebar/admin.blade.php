@@ -81,10 +81,16 @@
                     <span x-show="!collapsed" class="whitespace-nowrap">Data Karya</span>
                 </a>
 
-                <!-- Kategori -->
-                <a href="{{ Route::has('admin.kategori.index') ? route('admin.kategori.index') : '#' }}" title="Kategori" :class="collapsed ? 'lg:justify-center lg:px-0' : 'px-4'" class="flex items-center gap-3 py-2 rounded-xl font-medium text-sm transition {{ request()->routeIs('admin.kategori.*') ? $activeClass : $inactiveClass }}">
-                    <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" /></svg>
-                    <span x-show="!collapsed" class="whitespace-nowrap">Kategori</span>
+                <!-- Master Kategori -->
+                <a href="{{ route('admin.kategori.index') }}" title="Master Kategori"
+                :class="collapsed ? 'lg:justify-center lg:px-0' : 'px-4 justify-between'"
+                class="flex items-center gap-3 py-2.5 rounded-xl font-medium text-sm transition {{ request()->routeIs('admin.kategori.*') ? $activeClass : $inactiveClass }}">
+                    <div class="flex items-center gap-3">
+                        <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z" />
+                        </svg>
+                        <span x-show="!collapsed" class="whitespace-nowrap">Master Kategori</span>
+                    </div>
                 </a>
             </nav>
 
@@ -99,21 +105,26 @@
                 </a>
 
                 <!-- Verifikasi -->
-                <a href="{{ Route::has('admin.verifikasi.index') ? route('admin.verifikasi.index') : '#' }}" title="Verifikasi" :class="collapsed ? 'lg:justify-center lg:px-0' : 'px-4'" class="flex items-center gap-3 py-2 rounded-xl font-medium text-sm transition {{ request()->routeIs('admin.verifikasi.*') ? $activeClass : $inactiveClass }}">
+                <a href="{{ route('admin.verifikasi.index') }}" title="Verifikasi" :class="collapsed ? 'lg:justify-center lg:px-0' : 'px-4'" class="flex items-center gap-3 py-2 rounded-xl font-medium text-sm transition {{ request()->routeIs('admin.verifikasi.*') ? $activeClass : $inactiveClass }}">
                     <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" /></svg>
                     <span x-show="!collapsed" class="whitespace-nowrap">Verifikasi</span>
                 </a>
 
                 <!-- Laporan -->
-                <a href="{{ Route::has('admin.laporan.index') ? route('admin.laporan.index') : '#' }}" title="Laporan" :class="collapsed ? 'lg:justify-center lg:px-0' : 'px-4'" class="flex items-center gap-3 py-2 rounded-xl font-medium text-sm transition {{ request()->routeIs('admin.laporan.*') ? $activeClass : $inactiveClass }}">
+                <a href="{{ route('admin.laporan.index') }}" title="Laporan" :class="collapsed ? 'lg:justify-center lg:px-0' : 'px-4'" class="flex items-center gap-3 py-2 rounded-xl font-medium text-sm transition {{ request()->routeIs('admin.laporan.*') ? $activeClass : $inactiveClass }}">
                     <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
                     <span x-show="!collapsed" class="whitespace-nowrap">Laporan</span>
                 </a>
+            </nav>
+            <!-- Divider -->
+            <div class="my-4 border-t border-slate-200/70"></div>
 
-                <!-- Pengumuman -->
-                <a href="{{ Route::has('admin.pengumuman.index') ? route('admin.pengumuman.index') : '#' }}" title="Pengumuman" :class="collapsed ? 'lg:justify-center lg:px-0' : 'px-4'" class="flex items-center gap-3 py-2 rounded-xl font-medium text-sm transition {{ request()->routeIs('admin.pengumuman.*') ? $activeClass : $inactiveClass }}">
-                    <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z" /></svg>
-                    <span x-show="!collapsed" class="whitespace-nowrap">Pengumuman</span>
+            <!-- Menu Akun -->
+            <nav class="space-y-1.5">
+                <!-- Profil Saya -->
+                <a href="{{ route('mahasiswa.profil.index') }}" title="Profil Saya" :class="collapsed ? 'lg:justify-center lg:px-0' : 'px-4'" class="flex items-center gap-3 py-2.5 rounded-xl font-medium text-sm transition {{ request()->routeIs('mahasiswa.profil*') ? $activeClass : $inactiveClass }}">
+                    <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>
+                    <span x-show="!collapsed" class="whitespace-nowrap">Profil Saya</span>
                 </a>
             </nav>
         </div>

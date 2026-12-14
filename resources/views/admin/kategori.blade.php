@@ -10,7 +10,7 @@
         openEditModal: false,
         addJenis: 'prestasi',
         editData: { jenis: 'prestasi', id: '', nama: '', deskripsi: '' }
-    }" class="space-y-6 mt-10">
+    }" class="space-y-6">
 
     {{-- Alert Sukses / Error --}}
     @if(session('success'))

@@ -9,19 +9,7 @@
         tab: 'prestasi',
         openModal: false,
         item: {}
-    }" class="space-y-6 mt-10">
-
-    {{-- Alert Sukses --}}
-    @if(session('success'))
-        <div x-data="{ show: true }" x-show="show" x-init="setTimeout(() => show = false, 4000)"
-            class="flex items-center justify-between px-4 py-3 rounded-2xl bg-emerald-50/90 border border-emerald-200 text-emerald-700 text-sm shadow-xs">
-            <div class="flex items-center gap-2.5">
-                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                <span>{{ session('success') }}</span>
-            </div>
-            <button @click="show = false" class="text-emerald-500 hover:text-emerald-700 font-bold cursor-pointer">&times;</button>
-        </div>
-    @endif
+    }" class="space-y-6">
 
     {{-- Header Ringkasan & Switch Tab --}}
     <div class="flex flex-wrap items-center justify-between gap-3">
@@ -48,7 +36,7 @@
         </div>
 
         <div class="text-xs text-slate-500 bg-white/70 px-4 py-2 rounded-xl border border-white">
-            Menampilkan antrean pengajuan berstatus <span class="font-semibold text-amber-600">Menunggu Verifikasi</span>
+            Laporan antrean pengajuan yang sedang <span class="font-semibold text-amber-600">Menunggu Verifikator</span>
         </div>
     </div>
 
@@ -57,7 +45,7 @@
     {{-- ========================================================= --}}
     <div x-show="tab === 'prestasi'" class="bg-white/85 backdrop-blur-md rounded-3xl border border-white shadow-sm overflow-hidden">
         <div class="p-5 sm:p-6 border-b border-slate-100/80 flex items-center justify-between">
-            <h2 class="text-base font-bold text-slate-800">Antrean Pengajuan Prestasi</h2>
+            <h2 class="text-base font-bold text-slate-800">Laporan Pengajuan Prestasi</h2>
             <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-amber-50 text-amber-600">
                 {{ $pengajuanPrestasi->count() }} Menunggu
             </span>
@@ -67,17 +55,17 @@
             <table class="w-full text-left border-collapse">
                 <thead>
                     <tr class="border-b border-slate-100 text-[11px] uppercase tracking-wider text-slate-400 font-semibold">
-                        <th class="py-3.5 px-6">Mahasiswa</th>
+                        <th class="py-3.5 pl-6 pr-4">Mahasiswa</th>
                         <th class="py-3.5 px-4">Nama Prestasi</th>
                         <th class="py-3.5 px-4">Tingkat & Capaian</th>
                         <th class="py-3.5 px-4">Tgl Diajukan</th>
-                        <th class="py-3.5 px-6 text-right">Aksi</th>
+                        <th class="py-3.5 pl-4 pr-8 text-center">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100/80 text-sm">
                     @forelse($pengajuanPrestasi as $p)
                         <tr class="hover:bg-indigo-50/30 transition">
-                            <td class="py-4 px-6">
+                            <td class="py-4 pl-6 pr-4">
                                 <div class="font-semibold text-slate-800">{{ $p->mahasiswa->name ?? '-' }}</div>
                                 <div class="text-xs text-slate-400 font-mono">{{ $p->mahasiswa->nim ?? '-' }}</div>
                             </td>
@@ -92,11 +80,10 @@
                             <td class="py-4 px-4 text-xs text-slate-500">
                                 {{ $p->created_at?->format('d M Y, H:i') }}
                             </td>
-                            <td class="py-4 px-6 text-right">
+                            <td class="py-4 pl-4 pr-8 text-center">
                                 <button type="button"
                                     @click="item = {
                                         jenis: 'prestasi',
-                                        id: '{{ $p->id }}',
                                         judul: '{{ addslashes($p->nama_prestasi) }}',
                                         mahasiswa: '{{ addslashes($p->mahasiswa->name ?? '-') }} ({{ $p->mahasiswa->nim ?? '-' }})',
                                         kategori: '{{ addslashes($p->kategori->nama ?? '-') }}',
@@ -104,12 +91,13 @@
                                         info1_val: '{{ addslashes($p->penyelenggara) }}',
                                         info2_label: 'Tingkat / Peringkat',
                                         info2_val: '{{ addslashes($p->tingkat . ' - ' . $p->peringkat) }}',
+                                        tanggal: '{{ $p->created_at?->format('d M Y, H:i') }}',
                                         deskripsi: `{{ addslashes($p->deskripsi ?? 'Tidak ada deskripsi.') }}`,
                                         file_url: '{{ $p->file_bukti ? asset('storage/' . $p->file_bukti) : '' }}',
                                         link_url: ''
                                     }; openModal = true"
                                     class="px-3.5 py-1.5 text-xs font-semibold text-[#5B65DC] bg-indigo-50 hover:bg-indigo-100 rounded-xl transition cursor-pointer">
-                                    Tinjau
+                                    Detail
                                 </button>
                             </td>
                         </tr>
@@ -130,7 +118,7 @@
     {{-- ========================================================= --}}
     <div x-show="tab === 'karya'" x-cloak class="bg-white/85 backdrop-blur-md rounded-3xl border border-white shadow-sm overflow-hidden">
         <div class="p-5 sm:p-6 border-b border-slate-100/80 flex items-center justify-between">
-            <h2 class="text-base font-bold text-slate-800">Antrean Pengajuan Karya</h2>
+            <h2 class="text-base font-bold text-slate-800">Laporan Pengajuan Karya</h2>
             <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-amber-50 text-amber-600">
                 {{ $pengajuanKarya->count() }} Menunggu
             </span>
@@ -140,17 +128,17 @@
             <table class="w-full text-left border-collapse">
                 <thead>
                     <tr class="border-b border-slate-100 text-[11px] uppercase tracking-wider text-slate-400 font-semibold">
-                        <th class="py-3.5 px-6">Mahasiswa</th>
+                        <th class="py-3.5 pl-6 pr-4">Mahasiswa</th>
                         <th class="py-3.5 px-4">Judul Karya</th>
                         <th class="py-3.5 px-4">Kategori & Sumber</th>
                         <th class="py-3.5 px-4">Tgl Diajukan</th>
-                        <th class="py-3.5 px-6 text-right">Aksi</th>
+                        <th class="py-3.5 pl-4 pr-8 text-center">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100/80 text-sm">
                     @forelse($pengajuanKarya as $k)
                         <tr class="hover:bg-indigo-50/30 transition">
-                            <td class="py-4 px-6">
+                            <td class="py-4 pl-6 pr-4">
                                 <div class="font-semibold text-slate-800">{{ $k->mahasiswa->name ?? '-' }}</div>
                                 <div class="text-xs text-slate-400 font-mono">{{ $k->mahasiswa->nim ?? '-' }}</div>
                             </td>
@@ -165,11 +153,10 @@
                             <td class="py-4 px-4 text-xs text-slate-500">
                                 {{ $k->created_at?->format('d M Y, H:i') }}
                             </td>
-                            <td class="py-4 px-6 text-right">
+                            <td class="py-4 pl-4 pr-8 text-center">
                                 <button type="button"
                                     @click="item = {
                                         jenis: 'karya',
-                                        id: '{{ $k->id }}',
                                         judul: '{{ addslashes($k->judul_karya) }}',
                                         mahasiswa: '{{ addslashes($k->mahasiswa->name ?? '-') }} ({{ $k->mahasiswa->nim ?? '-' }})',
                                         kategori: '{{ addslashes($k->kategori->nama ?? '-') }}',
@@ -177,12 +164,13 @@
                                         info1_val: '{{ addslashes($k->sumber_karya ?? '-') }}',
                                         info2_label: 'Tahun Pembuatan',
                                         info2_val: '{{ $k->tahun_pembuatan ?? '-' }}',
+                                        tanggal: '{{ $k->created_at?->format('d M Y, H:i') }}',
                                         deskripsi: `{{ addslashes($k->deskripsi ?? 'Tidak ada deskripsi.') }}`,
                                         file_url: '{{ $k->file_karya ? asset('storage/' . $k->file_karya) : '' }}',
                                         link_url: '{{ $k->tautan_proyek ?? '' }}'
                                     }; openModal = true"
                                     class="px-3.5 py-1.5 text-xs font-semibold text-[#5B65DC] bg-indigo-50 hover:bg-indigo-100 rounded-xl transition cursor-pointer">
-                                    Tinjau
+                                    Detail
                                 </button>
                             </td>
                         </tr>
@@ -199,7 +187,7 @@
     </div>
 
     {{-- ========================================================= --}}
-    {{-- MODAL TINJAU & VERIFIKASI CEPAT (OPSIONAL ADMIN)          --}}
+    {{-- MODAL DETAIL PENGAJUAN (READ-ONLY)                        --}}
     {{-- ========================================================= --}}
     <template x-teleport="body">
         <div x-show="openModal" x-cloak x-transition.opacity
@@ -207,16 +195,21 @@
             <div @click.away="openModal = false" class="bg-white rounded-3xl shadow-2xl border border-slate-100 w-full max-w-lg overflow-hidden">
                 <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/60">
                     <div>
-                        <h3 class="text-base font-bold text-slate-800">Tinjau Pengajuan <span class="capitalize" x-text="item.jenis"></span></h3>
+                        <h3 class="text-base font-bold text-slate-800">Detail Pengajuan <span class="capitalize" x-text="item.jenis"></span></h3>
                         <p class="text-xs text-slate-400" x-text="item.mahasiswa"></p>
                     </div>
                     <button @click="openModal = false" class="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:bg-slate-200/60 hover:text-slate-600 transition cursor-pointer">&times;</button>
                 </div>
 
                 <div class="p-6 space-y-4 text-sm">
-                    <div>
-                        <p class="text-xs text-slate-400">Judul / Nama</p>
-                        <p class="font-bold text-slate-800 text-base" x-text="item.judul"></p>
+                    <div class="flex items-start justify-between gap-3">
+                        <div>
+                            <p class="text-xs text-slate-400">Judul / Nama</p>
+                            <p class="font-bold text-slate-800 text-base" x-text="item.judul"></p>
+                        </div>
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-full bg-amber-50 text-amber-600 shrink-0">
+                            <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Menunggu Verifikator
+                        </span>
                     </div>
 
                     <div class="grid grid-cols-2 gap-3 bg-slate-50 p-3.5 rounded-2xl text-xs">
@@ -228,9 +221,13 @@
                             <p class="text-slate-400" x-text="item.info1_label"></p>
                             <p class="font-semibold text-slate-700" x-text="item.info1_val"></p>
                         </div>
-                        <div class="col-span-2">
+                        <div>
                             <p class="text-slate-400" x-text="item.info2_label"></p>
                             <p class="font-semibold text-slate-700" x-text="item.info2_val"></p>
+                        </div>
+                        <div>
+                            <p class="text-slate-400">Waktu Diajukan</p>
+                            <p class="font-semibold text-slate-700" x-text="item.tanggal"></p>
                         </div>
                     </div>
 
@@ -239,39 +236,24 @@
                         <p class="text-xs text-slate-600 leading-relaxed whitespace-pre-line" x-text="item.deskripsi"></p>
                     </div>
 
-                    <div class="flex flex-wrap gap-2">
-                        <template x-if="item.file_url">
-                            <a :href="item.file_url" target="_blank" class="px-3.5 py-2 text-xs font-semibold bg-indigo-50 text-[#5B65DC] hover:bg-indigo-100 rounded-xl transition">
-                                Lihat Berkas / Sertifikat
-                            </a>
-                        </template>
-                        <template x-if="item.link_url">
-                            <a :href="item.link_url" target="_blank" class="px-3.5 py-2 text-xs font-semibold bg-sky-50 text-sky-600 hover:bg-sky-100 rounded-xl transition">
-                                Buka Tautan Proyek
-                            </a>
-                        </template>
+                    <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex flex-wrap gap-2">
+                            <template x-if="item.file_url">
+                                <a :href="item.file_url" target="_blank" class="px-3.5 py-2 text-xs font-semibold bg-indigo-50 text-[#5B65DC] hover:bg-indigo-100 rounded-xl transition">
+                                    Lihat Berkas / Sertifikat
+                                </a>
+                            </template>
+                            <template x-if="item.link_url">
+                                <a :href="item.link_url" target="_blank" class="px-3.5 py-2 text-xs font-semibold bg-sky-50 text-sky-600 hover:bg-sky-100 rounded-xl transition">
+                                    Buka Tautan Proyek
+                                </a>
+                            </template>
+                        </div>
+
+                        <button type="button" @click="openModal = false" class="px-4 py-2 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl cursor-pointer ml-auto">
+                            Tutup
+                        </button>
                     </div>
-
-                    {{-- Form Aksi Verifikasi --}}
-                    <form :action="`/admin/pengajuan/${item.jenis}/${item.id}/verifikasi`" method="POST" class="pt-3 border-t border-slate-100 space-y-3">
-                        @csrf
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1">Catatan Verifikasi (Opsional / Wajib jika ditolak)</label>
-                            <textarea name="catatan" rows="2" placeholder="Tulis catatan untuk mahasiswa..."
-                                class="w-full px-3.5 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#5B65DC]/30"></textarea>
-                        </div>
-
-                        <div class="flex items-center justify-end gap-2">
-                            <button type="submit" name="status" value="ditolak"
-                                class="px-4 py-2 text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-xl transition cursor-pointer">
-                                Tolak
-                            </button>
-                            <button type="submit" name="status" value="disetujui"
-                                class="px-5 py-2 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-xs transition cursor-pointer">
-                                Setujui Pengajuan
-                            </button>
-                        </div>
-                    </form>
                 </div>
             </div>
         </div>

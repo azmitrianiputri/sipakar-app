@@ -5,7 +5,7 @@
 @section('page_title', 'Data Mahasiswa')
 
 @section('content')
-<div x-data="{ openAddModal: {{ $errors->any() && !old('_method') ? 'true' : 'false' }}, openEditModal: false, editData: { id: '', nim: '', name: '', username: '', email: '', angkatan: '', no_telepon: '', aktif: true } }" class="space-y-6 mt-10">
+<div x-data="{ openAddModal: {{ $errors->any() && !old('_method') ? 'true' : 'false' }}, openEditModal: false, editData: { id: '', nim: '', name: '', username: '', email: '', angkatan: '', no_telepon: '', aktif: true } }" class="space-y-6">
 
     {{-- Baris Ringkasan & Tombol Tambah --}}
     <div class="flex flex-wrap items-center justify-between sm:justify-end gap-3">
