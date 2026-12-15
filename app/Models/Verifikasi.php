@@ -19,6 +19,10 @@ class Verifikasi extends Model
         'catatan',
     ];
 
+    protected $casts = [
+    'tanggal_verifikasi' => 'datetime',
+];
+
     public function diverifikasi()
     {
         return $this->morphTo();

@@ -66,4 +66,13 @@ class VerifikasiController extends Controller
         return redirect()->route('verifikator.verifikasi.index', ['tab' => $jenis])
             ->with('success', "Data {$label} berhasil {$statusLabel}.");
     }
+
+    public function riwayat(Request $request)
+    {
+        $riwayats = Verifikasi::with(['diverifikasi.user', 'verifikator'])
+            ->latest()
+            ->paginate(10);
+
+        return view('verifikator.riwayat', compact('riwayats'));
+    }
 }
